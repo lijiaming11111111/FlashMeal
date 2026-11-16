@@ -1,6 +1,6 @@
 package com.school.flashmeal.entity;
 
-import com.school.flashmeal.enums.dish.Status;
+import com.school.flashmeal.enums.dish.DishStatus;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -22,7 +22,7 @@ public class Dish {
 
     private String description;
 
-    private Status status;
+    private DishStatus dishStatus;
 
     private LocalDateTime createTime;
 

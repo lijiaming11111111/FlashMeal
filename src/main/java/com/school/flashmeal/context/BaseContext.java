@@ -7,7 +7,7 @@ public class BaseContext {
         currentUserId.set(userId);
     }
 
-    public static int getCurrentUserId() {
+    public static Integer getCurrentUserId() {
         return currentUserId.get();
     }
 

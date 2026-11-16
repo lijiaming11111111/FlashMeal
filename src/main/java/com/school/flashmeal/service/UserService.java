@@ -7,9 +7,10 @@ import com.school.flashmeal.dto.user.LoginUserDTO;
 import com.school.flashmeal.dto.user.UpdateUserDTO;
 import com.school.flashmeal.vo.user.GetUserByIdVO;
 import com.school.flashmeal.vo.user.ListUsersVO;
+import io.jsonwebtoken.JwtBuilder;
 
 public interface UserService {
-    PageInfo<ListUsersVO> listUsers(ListUsersDTO listUsersDTO);
+    PageInfo<ListUsersVO> listUsers(Integer pageNum, Integer pageSize);
 
     String createUser(CreateUserDTO createUserDTO);
 

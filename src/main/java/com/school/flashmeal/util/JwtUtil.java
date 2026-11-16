@@ -5,10 +5,7 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 
 import javax.crypto.SecretKey;
-import java.security.Key;
-import java.security.Security;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.Map;
 
 public class JwtUtil {
@@ -22,7 +19,12 @@ public class JwtUtil {
                 .issuedAt(new Date())   //什么时候产生
                 .expiration(new Date(System.currentTimeMillis()+time))      //什么时候结束
                 .signWith(KEY)          //使用HMAC签名加密
-                .compact();             //拼接成字符串
+                .compact();
+    }
+
+    /** JWT 有效期的毫秒数，Redis 里存 token 时拿它做 TTL */
+    public static long getExpirationMillis(){
+        return time;
     }
 
     public static Claims parseJwt(String token){

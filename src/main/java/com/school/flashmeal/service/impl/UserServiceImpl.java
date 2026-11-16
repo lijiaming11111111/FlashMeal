@@ -3,6 +3,7 @@ package com.school.flashmeal.service.impl;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import com.school.flashmeal.common.BusinessException;
+import com.school.flashmeal.common.RedisKeyConstants;
 import com.school.flashmeal.dto.user.CreateUserDTO;
 import com.school.flashmeal.dto.user.ListUsersDTO;
 import com.school.flashmeal.dto.user.LoginUserDTO;
@@ -13,13 +14,17 @@ import com.school.flashmeal.service.UserService;
 import com.school.flashmeal.util.JwtUtil;
 import com.school.flashmeal.vo.user.GetUserByIdVO;
 import com.school.flashmeal.vo.user.ListUsersVO;
+import io.jsonwebtoken.JwtBuilder;
+import io.jsonwebtoken.Jwts;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.time.Duration;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -33,9 +38,12 @@ public class UserServiceImpl implements UserService {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    @Autowired
+    private RedisTemplate<String, Object> redisTemplate;
+
     @Override
-    public PageInfo<ListUsersVO> listUsers(ListUsersDTO listUsersDTO) {
-        PageHelper.startPage(listUsersDTO.getPageNum(), listUsersDTO.getPageSize());
+    public PageInfo<ListUsersVO> listUsers(Integer pageNum, Integer pageSize) {
+        PageHelper.startPage(pageNum,pageSize);
         List<ListUsersVO> users = userMapper.selectQuery();
         return new PageInfo<>(users);
     }
@@ -90,6 +98,12 @@ public class UserServiceImpl implements UserService {
         Map<String,Object> map = new HashMap<>();
         map.put("id",user.getId());
         map.put("username",user.getName());
-        return JwtUtil.creatJwt(map);
+        String token = JwtUtil.creatJwt(map);
+        // 把 token 存进 Redis：value 存用户 id，过期时间与 JWT 保持一致
+        redisTemplate.opsForValue().set(
+                RedisKeyConstants.LOGIN_TOKEN_USERID + user.getId(),
+                token,
+                Duration.ofMillis(JwtUtil.getExpirationMillis()));  //过期时间
+        return token;
     }
 }

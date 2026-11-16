@@ -1,6 +1,6 @@
 package com.school.flashmeal.vo.dish;
 
-import com.school.flashmeal.enums.dish.Status;
+import com.school.flashmeal.enums.dish.DishStatus;
 import lombok.Data;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -20,5 +20,5 @@ public class GetDishByIdVO {
 
     private String description;
 
-    private Status status;
+    private DishStatus dishStatus;
 }

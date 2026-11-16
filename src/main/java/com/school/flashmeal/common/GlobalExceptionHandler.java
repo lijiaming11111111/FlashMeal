@@ -18,12 +18,14 @@ public class GlobalExceptionHandler {
     //用户异常
     @ExceptionHandler(BusinessException.class)
     public Result<String> handleBusinessException(BusinessException e) {
+        log.warn("业务异常：{}", e.getMessage());
         return Result.error(e.getMessage());
     }
 
     //登录异常
     @ExceptionHandler(UnauthorizedException.class)
     public Result<String> handleUnauthorizedException(UnauthorizedException e) {
+        log.warn("鉴权异常：{}", e.getMessage());
         return Result.error(401,e.getMessage());
     }
 
@@ -35,11 +37,14 @@ public class GlobalExceptionHandler {
                 .stream()
                 .map(f -> f.getField()+":"+f.getDefaultMessage())
                 .collect(Collectors.joining(","));
+        log.warn("参数校验异常：{}", msg);
         return Result.error(400,msg);
     }
 
     @ExceptionHandler(Exception.class)
     public Result<String> handleException(Exception e) {
+        // 传了 e 作为最后一个参数，logback 会把完整堆栈打印到控制台
+        log.error("未捕获异常：{}", e.getMessage(), e);
         return Result.error("全局异常触发",e.getMessage());
     }
 

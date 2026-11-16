@@ -6,7 +6,10 @@ import com.school.flashmeal.common.BusinessException;
 import com.school.flashmeal.dto.dish.CreateDishDTO;
 import com.school.flashmeal.dto.dish.UpdateDishDTO;
 import com.school.flashmeal.entity.Dish;
+import com.school.flashmeal.entity.Order;
+import com.school.flashmeal.enums.order.OrderStatus;
 import com.school.flashmeal.mapper.DishMapper;
+import com.school.flashmeal.mapper.OrderMapper;
 import com.school.flashmeal.service.DishService;
 import com.school.flashmeal.util.RedisLockUtil;
 import com.school.flashmeal.vo.dish.GetDishByIdVO;
@@ -21,8 +24,13 @@ import java.util.List;
 
 @Service
 public class DishServiceImpl implements DishService {
+
     @Autowired
     private DishMapper dishMapper;
+
+    @Autowired
+    private OrderMapper orderMapper;
+
     @Autowired
     private RedisLockUtil redisLockUtil;
 
@@ -86,6 +94,13 @@ public class DishServiceImpl implements DishService {
 
             dishMapper.decreaseStock(dishId);
 
+            Order order = new Order();
+            order.setUserId(Long.valueOf(userId));
+            order.setDishId(dishId);
+            order.setAmount(dish.getPrice());
+            order.setStatus(OrderStatus.UNPAID);
+            order.setCreateTime(LocalDateTime.now());
+            orderMapper.insertOrder(order);
             return "下单成功";
         }finally {
             redisLockUtil.unlock(lockKey);

@@ -21,6 +21,29 @@ import java.util.Random;
 @Configuration
 public class RedisConfig {
 
+    /**
+     * 手动操作 Redis 用的模板（登录 token 就存在这里）。
+     * key 用 String，value 用 JSON 序列化，和上面的 cacheManager 保持一致。
+     */
+    @Bean
+    public RedisTemplate<String, Object> redisTemplate(RedisConnectionFactory connectionFactory) {
+        RedisTemplate<String, Object> template = new RedisTemplate<>();
+        template.setConnectionFactory(connectionFactory);
+
+        template.setKeySerializer(new StringRedisSerializer());
+        template.setHashKeySerializer(new StringRedisSerializer());
+
+        GenericJacksonJsonRedisSerializer valueSerializer = GenericJacksonJsonRedisSerializer
+                .builder()
+                .enableUnsafeDefaultTyping()
+                .build();
+        template.setValueSerializer(valueSerializer);
+        template.setHashValueSerializer(valueSerializer);
+
+        template.afterPropertiesSet();
+        return template;
+    }
+
     @Bean
     public RedisCacheManager cacheManager(RedisConnectionFactory connectionFactory) {
         RedisCacheConfiguration config = RedisCacheConfiguration.defaultCacheConfig()

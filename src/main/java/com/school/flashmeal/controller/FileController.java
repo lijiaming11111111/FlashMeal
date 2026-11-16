@@ -1,6 +1,7 @@
 package com.school.flashmeal.controller;
 
 import com.school.flashmeal.common.Result;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -13,13 +14,14 @@ import java.io.IOException;
 import java.util.UUID;
 
 @RestController
+@Tag(name = "文件管理")
 @RequestMapping("/file")
 public class FileController {
 
     @Value("D:\\浏览器下载")
     private String uploadPath;
 
-    @PostMapping
+    @PostMapping("/upload")
     public Result<String> upload(@RequestParam MultipartFile file){
         String originalFilename=file.getOriginalFilename();
         originalFilename=originalFilename.substring(originalFilename.lastIndexOf(".")).toLowerCase();

@@ -1,10 +1,9 @@
 package com.school.flashmeal.dto.dish;
 
-import com.school.flashmeal.enums.dish.Status;
+import com.school.flashmeal.enums.dish.DishStatus;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
 
@@ -25,5 +24,5 @@ public class UpdateDishDTO {
     private String image;
 
     @NotNull(message = "状态不能为空")
-    private Status status;
+    private DishStatus dishStatus;
 }

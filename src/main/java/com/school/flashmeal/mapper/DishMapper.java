@@ -36,4 +36,6 @@ public interface DishMapper {
     @Update("UPDATE dish SET stock = stock - 1 WHERE id = #{id} AND stock > 0")
     Boolean decreaseStock(Long id);
 
+    @Update("UPDATE dish SET stock = stock + 1 where id=#{id}")
+    Boolean increaseStock(Long dishId);
 }
