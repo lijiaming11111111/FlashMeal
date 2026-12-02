@@ -2,7 +2,6 @@ package com.school.flashmeal.vo.dish;
 
 import com.school.flashmeal.enums.dish.DishStatus;
 import lombok.Data;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
 
@@ -14,7 +13,7 @@ public class GetDishByIdVO {
 
     private BigDecimal price;
 
-    private MultipartFile image;
+    private String image;
 
     private String category;
 

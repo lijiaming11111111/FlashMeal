@@ -46,4 +46,10 @@ public class JwtInterceptor implements HandlerInterceptor {
         BaseContext.setCurrentUserId(userId);
         return true;
     }
+
+    @Override
+    public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex) {
+        // 请求结束必须清理，否则线程池复用会串到下一个请求
+        BaseContext.removeCurrentUserId();
+    }
 }

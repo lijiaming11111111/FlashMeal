@@ -1,6 +1,7 @@
 package com.school.flashmeal.controller;
 
 import com.github.pagehelper.PageInfo;
+import com.school.flashmeal.common.PageResult;
 import com.school.flashmeal.common.Result;
 import com.school.flashmeal.context.BaseContext;
 import com.school.flashmeal.dto.dish.CreateDishDTO;
@@ -33,7 +34,7 @@ public class DishController {
 
     @GetMapping
     @Operation(summary = "分页查询菜品列表", description = "支持分页查询菜品信息")
-    public Result<PageInfo<PageDishVO>> pageDish(
+    public Result<PageResult<PageDishVO>> pageDish(
             @Parameter(description = "页码，默认为1") @RequestParam(defaultValue = "1") Integer pageNum,
             @Parameter(description = "每页数量，默认为10") @RequestParam(defaultValue = "10") Integer pageSize){
         return Result.success(dishService.pageDish(pageNum,pageSize));
@@ -59,7 +60,7 @@ public class DishController {
 
     @PostMapping("/{dishId}/order")
     @Operation(summary = "下单购买菜品", description = "用户下单购买指定菜品，使用分布式锁防止超卖")
-    public Result<String> orderDish(@Parameter(description = "菜品ID") @PathVariable Long dishId){
+    public Result<Long> orderDish(@Parameter(description = "菜品ID") @PathVariable Long dishId){
         Integer userId = BaseContext.getCurrentUserId();
         return Result.success(dishService.orderDish(dishId,userId));
     }

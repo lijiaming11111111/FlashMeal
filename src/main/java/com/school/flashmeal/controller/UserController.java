@@ -9,7 +9,6 @@ import com.school.flashmeal.dto.user.UpdateUserDTO;
 import com.school.flashmeal.service.UserService;
 import com.school.flashmeal.vo.user.GetUserByIdVO;
 import com.school.flashmeal.vo.user.ListUsersVO;
-import io.jsonwebtoken.JwtBuilder;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;

@@ -44,9 +44,9 @@ public class OrderServiceImpl implements OrderService {
         if (order==null){
             throw new BusinessException("没有这个订单");
         }
-        if (!order.getUserId().equals(userId)){
-            throw new BusinessException("无权限操作此订单");
-        }
+//        if (!order.getUserId().equals(userId)) {
+//            throw new BusinessException("无权操作此订单");
+//        }
         if (order.getStatus() != OrderStatus.UNPAID){
             if (order.getStatus() == OrderStatus.PAID){
                 throw new BusinessException("订单已支付");
@@ -66,9 +66,9 @@ public class OrderServiceImpl implements OrderService {
             throw new BusinessException("订单不存在");
         }
 
-        if (!order.getUserId().equals(userId)) {
-            throw new BusinessException("无权操作此订单");
-        }
+//        if (!order.getUserId().equals(userId)) {
+//            throw new BusinessException("无权操作此订单");
+//        }
 
         if (order.getStatus() != OrderStatus.UNPAID) {
             if (order.getStatus() == OrderStatus.PAID) {

@@ -3,6 +3,7 @@ package com.school.flashmeal.service.impl;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import com.school.flashmeal.common.BusinessException;
+import com.school.flashmeal.common.PageResult;
 import com.school.flashmeal.dto.dish.CreateDishDTO;
 import com.school.flashmeal.dto.dish.UpdateDishDTO;
 import com.school.flashmeal.entity.Dish;
@@ -45,10 +46,10 @@ public class DishServiceImpl implements DishService {
     }
 
     @Override
-    public PageInfo<PageDishVO> pageDish(Integer pageNum, Integer pageSize) {
+    public PageResult<PageDishVO> pageDish(Integer pageNum, Integer pageSize) {
         PageHelper.startPage(pageNum,pageSize);
         List<PageDishVO> pages=dishMapper.pageDish();
-        return new PageInfo<>(pages);
+        return new PageResult<>(pageSize,pages);
     }
 
     @Override
@@ -74,7 +75,7 @@ public class DishServiceImpl implements DishService {
 
     @Override
     @Transactional
-    public String orderDish(Long dishId, Integer userId) {
+    public Long orderDish(Long dishId, Integer userId) {
         String lockKey = "dish:lock:" + dishId;
         boolean locked = redisLockUtil.tryLock(lockKey,5,30);
         if (!locked) {
@@ -92,7 +93,10 @@ public class DishServiceImpl implements DishService {
                 throw new BusinessException("库存不足");
             }
 
-            dishMapper.decreaseStock(dishId);
+            // 以数据库原子 UPDATE 的受影响行数为准，避免 SELECT 预检查后并发扣减导致的超卖
+            if (!Boolean.TRUE.equals(dishMapper.decreaseStock(dishId))) {
+                throw new BusinessException("库存不足");
+            }
 
             Order order = new Order();
             order.setUserId(Long.valueOf(userId));
@@ -101,7 +105,7 @@ public class DishServiceImpl implements DishService {
             order.setStatus(OrderStatus.UNPAID);
             order.setCreateTime(LocalDateTime.now());
             orderMapper.insertOrder(order);
-            return "下单成功";
+            return order.getId();
         }finally {
             redisLockUtil.unlock(lockKey);
         }
