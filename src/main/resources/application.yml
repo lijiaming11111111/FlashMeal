@@ -1,0 +1,60 @@
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/flash_meal?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
+    username: root
+    password: 123456
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  servlet:
+    multipart:
+      max-request-size: 10MB
+      max-file-size: 5MB
+  cache:
+    type: redis
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      database: 1
+  ai:
+    model:
+      embedding: transformers
+    embedding:
+      transformer:
+        onnx:
+          model-uri: classpath:/all-MiniLM-L6-v2/model.onnx
+        tokenizer:
+          uri: classpath:/all-MiniLM-L6-v2/tokenizer.json
+    openai:
+      api-key: ${AI_API_KEY}
+      base-url: ${AI_BASE_URL:https://api.deepseek.com/v1}
+      chat:
+        options:
+          model: ${AI_CHAT_MODEL:deepseek-v4-flash}
+
+flashmeal:
+  upload:
+    path: ./uploads
+  ai:
+    prompt-location: classpath:prompts/ordering-system.st
+    max-memory-messages: 20
+    conversation-ttl-days: 7
+    rate-limit-per-minute: 20
+    max-message-length: 2000
+
+knife4j:
+  enable: true
+
+server:
+  port: 8080
+
+mybatis-plus:
+  configuration:
+    default-enum-type-handler: com.baomidou.mybatisplus.core.handlers.MybatisEnumTypeHandler
+    map-underscore-to-camel-case: true
+
+logging:
+  level:
+    com:
+      school:
+        flashmeal:
+          mapper: DEBUG

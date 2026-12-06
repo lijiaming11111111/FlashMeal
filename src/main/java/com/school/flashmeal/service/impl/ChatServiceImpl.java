@@ -1,6 +1,7 @@
 package com.school.flashmeal.service.impl;
 
 import com.school.flashmeal.agent.handlers.ChatHandler;
+import com.school.flashmeal.agent.prompt.PromptManager;
 import com.school.flashmeal.dto.chat.ChatDTO;
 import com.school.flashmeal.service.ChatService;
 import com.school.flashmeal.vo.Chat.ChatVO;
@@ -15,6 +16,8 @@ public class ChatServiceImpl implements ChatService {
     @Autowired
     private ChatHandler chatHandler;
 
+    @Autowired
+    private PromptManager promptManager;
     @Override
     public ChatVO chat(ChatDTO chatDTO) {
         // 没有会话 id 才生成，已有 id 表示继续同一轮对话
