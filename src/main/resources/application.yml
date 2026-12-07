@@ -17,14 +17,17 @@ spring:
       database: 1
   ai:
     model:
-      embedding: transformers
+      # 当前没有可用的本地 ONNX 模型，先关闭 transformers embedding 自动装配，避免启动失败。
+      # 等 text2vec-base-chinese/model.onnx 就位后，把 none 改成 transformers 即可启用。
+      embedding: none
     embedding:
       transformer:
         onnx:
-          model-uri: classpath:/all-MiniLM-L6-v2/model.onnx
+          model-uri: classpath:/text2vec-base-chinese/model.onnx
         tokenizer:
-          uri: classpath:/all-MiniLM-L6-v2/tokenizer.json
+          uri: classpath:/text2vec-base-chinese/tokenizer.json
     openai:
+      # 优先读环境变量 AI_API_KEY，没有时用冒号后的默认值（仅本地调试用，提交前务必删掉默认值）
       api-key: ${AI_API_KEY}
       base-url: ${AI_BASE_URL:https://api.deepseek.com/v1}
       chat:
