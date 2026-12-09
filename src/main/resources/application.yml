@@ -39,9 +39,13 @@ flashmeal:
     path: ./uploads
   ai:
     prompt-location: classpath:prompts/ordering-system.st
+    # 会话记忆窗口：只保留最近多少条消息
     max-memory-messages: 20
+    # 会话（消息 + 归属）在 Redis 里的过期天数
     conversation-ttl-days: 7
+    # 每个用户每分钟最多发起多少次 AI 对话
     rate-limit-per-minute: 20
+    # 单条用户消息的最大长度
     max-message-length: 2000
     # 待确认订单的有效期（分钟）
     order-token-ttl-minutes: 5

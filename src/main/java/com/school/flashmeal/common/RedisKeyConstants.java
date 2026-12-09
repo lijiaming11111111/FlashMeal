@@ -14,4 +14,7 @@ public class RedisKeyConstants {
     /** AI 待确认订单前缀，完整 key 形如：ai:order:pending:<userId>:<conversationId> */
     public static final String AI_ORDER_PENDING = "ai:order:pending:";
 
+    /** AI 每分钟限流前缀，完整 key 形如：ai:rate:user:<userId>:<分钟时间戳> */
+    public static final String AI_RATE_LIMIT = "ai:rate:user:";
+
 }

@@ -45,7 +45,8 @@ public class GlobalExceptionHandler {
     public Result<String> handleException(Exception e) {
         // 传了 e 作为最后一个参数，logback 会把完整堆栈打印到控制台
         log.error("未捕获异常：{}", e.getMessage(), e);
-        return Result.error("全局异常触发",e.getMessage());
+        // 不要把内部异常信息（SQL、堆栈、Redis 地址等）返回给客户端
+        return Result.error("系统繁忙，请稍后再试");
     }
 
 }
