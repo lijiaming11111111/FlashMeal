@@ -38,8 +38,8 @@ public class ChatServiceImpl implements ChatService {
             conversationOwnerStore.verifyOwner(chatDTO.getId(), userId);
         }
 
-        // handle 的返回值就是 AI 的回答
-        String answer = chatHandler.handle(chatDTO.getId(), chatDTO.getMessage());
+        // handle 的返回值就是 AI 的回答；userId 会通过 ToolContext 传给下单工具
+        String answer = chatHandler.handle(chatDTO.getId(), chatDTO.getMessage(), userId);
 
         ChatVO chatVO = new ChatVO();
         chatVO.setId(chatDTO.getId());

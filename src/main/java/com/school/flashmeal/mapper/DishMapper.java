@@ -36,7 +36,8 @@ public interface DishMapper {
             "status AS dish_status,create_time,update_time FROM dish WHERE id = #{id}")
     Dish selectDishById(Long id);
 
-    @Update("UPDATE dish SET stock = stock - 1 WHERE id = #{id} AND stock > 0")
+    // 原子扣减：库存大于 0 且在售才允许扣，避免“查询时在售、扣减前被下架”的竞态
+    @Update("UPDATE dish SET stock = stock - 1 WHERE id = #{id} AND stock > 0 AND status = 1")
     Boolean decreaseStock(Long id);
 
     @Update("UPDATE dish SET stock = stock + 1 where id=#{id}")

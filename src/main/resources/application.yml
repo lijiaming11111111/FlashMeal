@@ -43,6 +43,8 @@ flashmeal:
     conversation-ttl-days: 7
     rate-limit-per-minute: 20
     max-message-length: 2000
+    # 待确认订单的有效期（分钟）
+    order-token-ttl-minutes: 5
 
 knife4j:
   enable: true

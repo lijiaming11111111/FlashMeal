@@ -15,6 +15,7 @@ import java.util.List;
  *
  * 这个类不是 Controller，也不是 Service：
  * 它是“模型可以调用的能力”，方法上的 @Tool 描述会作为工具说明书发给模型。
+ * 下单相关的写操作放在 OrderTools，查询和写入分开，职责更清楚。
  */
 @Slf4j
 @Component
