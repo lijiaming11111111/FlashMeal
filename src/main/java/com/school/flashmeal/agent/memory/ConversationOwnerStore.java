@@ -39,7 +39,8 @@ public class ConversationOwnerStore {
      * 新建会话时绑定归属：conversationId -> userId。
      */
     public void bindOwner(String conversationId, Integer userId) {
-        redisTemplate.opsForValue().set(RedisKeyConstants.AI_CONV_OWNER+conversationId, String.valueOf(userId), ttl);
+        redisTemplate.opsForValue()
+                .set(RedisKeyConstants.AI_CONV_OWNER + conversationId, String.valueOf(userId), ttl);
     }
 
     /**

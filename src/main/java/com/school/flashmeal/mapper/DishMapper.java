@@ -1,6 +1,7 @@
 package com.school.flashmeal.mapper;
 
 import com.school.flashmeal.entity.Dish;
+import com.school.flashmeal.vo.dish.DishToolVO;
 import com.school.flashmeal.vo.dish.GetDishByIdVO;
 import com.school.flashmeal.vo.dish.PageDishVO;
 import org.apache.ibatis.annotations.*;
@@ -40,4 +41,44 @@ public interface DishMapper {
 
     @Update("UPDATE dish SET stock = stock + 1 where id=#{id}")
     Boolean increaseStock(Long dishId);
+
+    /**
+     * 查询在售菜品，供 AI 工具使用。
+     *
+     * 为什么不复用 pageDish()？
+     * - pageDish() 没有关键词/分类过滤，也没有 stock；
+     * - 它依赖 PageHelper 的 ThreadLocal，工具调用线程不一定和 Web 请求线程一致，
+     *   容易把分页状态串到别的查询上。这里用显式 LIMIT 更可控。
+     */
+    @Select("""
+            <script>
+            SELECT id, name, price, stock, category, description
+            FROM dish
+            WHERE status = #{status}
+            <if test="keyword != null and keyword != ''">
+                AND (name LIKE CONCAT('%', #{keyword}, '%')
+                     OR category LIKE CONCAT('%', #{keyword}, '%')
+                     OR description LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="category != null and category != ''">
+                AND category = #{category}
+            </if>
+            ORDER BY id
+            LIMIT #{limit}
+            </script>
+            """)
+    List<DishToolVO> searchOnSaleDishes(@Param("status") Integer status,
+                                        @Param("keyword") String keyword,
+                                        @Param("category") String category,
+                                        @Param("limit") int limit);
+
+    /**
+     * 按 id 查询单个在售菜品。
+     * 注意 status 由调用方传入 DishStatus.GROUNDING.getCode()，不要在 SQL 里写死 1。
+     */
+    @Select("SELECT id, name, price, stock, category, description " +
+            "FROM dish WHERE id = #{id} AND status = #{status}")
+    DishToolVO getOnSaleDishById(@Param("id") Integer id,
+                                 @Param("status") Integer status);
+
 }

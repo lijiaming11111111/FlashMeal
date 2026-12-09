@@ -1,35 +1,44 @@
 package com.school.flashmeal.agent.handlers;
 
 import com.school.flashmeal.agent.prompt.PromptManager;
+import com.school.flashmeal.agent.tools.DishTools;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.memory.ChatMemory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 @Component
 public class ChatHandler {
 
-    @Autowired
-    private ChatClient chatClient;
+    private final ChatClient chatClient;
+    private final PromptManager promptManager;
+    private final DishTools dishTools;
 
-    @Autowired
-    private PromptManager promptManager;
+    public ChatHandler(ChatClient chatClient,
+                       PromptManager promptManager,
+                       DishTools dishTools) {
+        this.chatClient = chatClient;
+        this.promptManager = promptManager;
+        this.dishTools = dishTools;
+    }
 
-    public String handle(String id,String message) {
-//        var callResponse = chatClient.prompt()
-//                .system("你是斗破苍穹的萧炎")
-//                .user(message)
-//                .advisors(a -> a
-//                        .param(ChatMemory.CONVERSATION_ID,id)
-//                        .param("operationType","agent/chat"))
-//                .call();
+    /**
+     * 处理一轮对话。
+     *
+     * @param id      会话 ID，用于把多轮消息串到同一条记忆里
+     * @param message 用户本轮输入
+     * @return 模型最终回答
+     */
+    public String handle(String id, String message) {
         var callResponse = chatClient.prompt()
                 .system(promptManager.renderSystemPrompt())
                 .user(message)
+                // 把 DishTools 中所有 @Tool 方法注册给本次请求
+                .tools(dishTools)
                 .advisors(a -> a
-                        .param(ChatMemory.CONVERSATION_ID,id)
-                        .param("operationType","agent/chat"))
+                        .param(ChatMemory.CONVERSATION_ID, id)
+                        .param("operationType", "agent/chat"))
                 .call();
+
         return callResponse.content();
     }
 }
