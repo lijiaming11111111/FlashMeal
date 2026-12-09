@@ -2,6 +2,7 @@ package com.school.flashmeal.agent.handlers;
 
 import com.school.flashmeal.agent.prompt.PromptManager;
 import com.school.flashmeal.agent.tools.DishTools;
+import com.school.flashmeal.agent.tools.OrderLifecycleTools;
 import com.school.flashmeal.agent.tools.OrderTools;
 import com.school.flashmeal.common.UnauthorizedException;
 import org.springframework.ai.chat.client.ChatClient;
@@ -17,15 +18,18 @@ public class ChatHandler {
     private final PromptManager promptManager;
     private final DishTools dishTools;
     private final OrderTools orderTools;
+    private final OrderLifecycleTools orderLifecycleTools;
 
     public ChatHandler(ChatClient chatClient,
                        PromptManager promptManager,
                        DishTools dishTools,
-                       OrderTools orderTools) {
+                       OrderTools orderTools,
+                       OrderLifecycleTools orderLifecycleTools) {
         this.chatClient = chatClient;
         this.promptManager = promptManager;
         this.dishTools = dishTools;
         this.orderTools = orderTools;
+        this.orderLifecycleTools = orderLifecycleTools;
     }
 
     /**
@@ -44,8 +48,8 @@ public class ChatHandler {
         var callResponse = chatClient.prompt()
                 .system(promptManager.renderSystemPrompt())
                 .user(message)
-                // 把菜品查询和下单工具都注册给本次请求
-                .tools(dishTools, orderTools)
+                // 把菜品查询、下单和订单管理工具都注册给本次请求
+                .tools(dishTools, orderTools, orderLifecycleTools)
                 // 模型看不到这个 Map，工具里通过 ToolContext 读取，防止伪造 userId
                 // ToolContext 是 Spring AI 提供的一个**"模型看不见的侧信道"**
                 // conversationId 用于定位当前会话的待确认订单

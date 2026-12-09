@@ -39,45 +39,51 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional
-    public Boolean updateOrderPaid(Long id,Integer userId) {
+    public Boolean updateOrderPaid(Long id, Integer userId) {
         GetOrderVO order = orderMapper.getOrderById(id);
-        if (order==null){
+        if (order == null) {
             throw new BusinessException("没有这个订单");
         }
-//        if (!order.getUserId().equals(userId)) {
-//            throw new BusinessException("无权操作此订单");
-//        }
-        if (order.getStatus() != OrderStatus.UNPAID){
-            if (order.getStatus() == OrderStatus.PAID){
-                throw new BusinessException("订单已支付");
-            }else {
-                throw new BusinessException("订单已取消");
-            }
+        // userId 是 Integer，订单里的 userId 是 Long，必须按数值比较，不能直接 equals
+        if (userId == null || !order.getUserId().equals(Long.valueOf(userId))) {
+            throw new BusinessException("无权操作此订单");
         }
-        return orderMapper.updateOrderPaid(id);
+        if (order.getStatus() == OrderStatus.PAID) {
+            throw new BusinessException("订单已支付");
+        }
+        if (order.getStatus() == OrderStatus.CANCEL) {
+            throw new BusinessException("订单已取消");
+        }
+        // 原子更新：并发支付/取消时只有一方能成功
+        if (!Boolean.TRUE.equals(orderMapper.payOrderIfUnpaid(id, userId))) {
+            throw new BusinessException("订单状态已变化，请刷新后重试");
+        }
+        return true;
     }
 
     @Override
     @Transactional
-    public Boolean updateOrderCancel(Long id,Integer userId) {
+    public Boolean updateOrderCancel(Long id, Integer userId) {
         GetOrderVO order = orderMapper.getOrderById(id);
 
         if (order == null) {
             throw new BusinessException("订单不存在");
         }
-
-//        if (!order.getUserId().equals(userId)) {
-//            throw new BusinessException("无权操作此订单");
-//        }
-
-        if (order.getStatus() != OrderStatus.UNPAID) {
-            if (order.getStatus() == OrderStatus.PAID) {
-                throw new BusinessException("已支付的订单无法取消");
-            } else {
-                throw new BusinessException("订单已取消");
-            }
+        if (userId == null || !order.getUserId().equals(Long.valueOf(userId))) {
+            throw new BusinessException("无权操作此订单");
+        }
+        if (order.getStatus() == OrderStatus.PAID) {
+            throw new BusinessException("已支付的订单无法取消");
+        }
+        if (order.getStatus() == OrderStatus.CANCEL) {
+            throw new BusinessException("订单已取消");
+        }
+        // 先原子抢占“取消”状态，成功后再回补库存；
+        // 失败说明已被其他请求处理，避免库存加两次
+        if (!Boolean.TRUE.equals(orderMapper.cancelOrderIfUnpaid(id, userId))) {
+            throw new BusinessException("订单状态已变化，请刷新后重试");
         }
         dishMapper.increaseStock(order.getDishId());
-        return orderMapper.updateOrderCancel(id);
+        return true;
     }
 }
