@@ -1,8 +1,8 @@
 spring:
   datasource:
-    url: jdbc:mysql://localhost:3306/flash_meal?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
-    username: root
-    password: 123456
+    url: jdbc:mysql://mysql6.sqlpub.com:3311/schoolwarehouse?useUnicode=true&characterEncoding=utf8&allowMultiQueries=true
+    username: schoolwarehouse
+    password: "GgiaxpLH6pk2WbF7"
     driver-class-name: com.mysql.cj.jdbc.Driver
   servlet:
     multipart:
@@ -12,9 +12,10 @@ spring:
     type: redis
   data:
     redis:
-      host: localhost
-      port: 6379
-      database: 1
+      host: redis-15075.c90.us-east-1-3.ec2.cloud.redislabs.com
+      port: 15075
+      password: "hJZHJZG8JVRdpIfHAwxgsaBAt0qFlJqX"
+      database: 0
   ai:
     model:
       # 当前没有可用的本地 ONNX 模型，先关闭 transformers embedding 自动装配，避免启动失败。
@@ -28,15 +29,29 @@ spring:
           uri: classpath:/text2vec-base-chinese/tokenizer.json
     openai:
       # 必须通过环境变量 AI_API_KEY 提供，不要在配置文件里写默认值
-      api-key: ${AI_API_KEY}
+      api-key: ${AI_API_KEY=sk-812e82f1c4474de5bd3d9d18fca674fc}
       base-url: ${AI_BASE_URL:https://api.deepseek.com/v1}
       chat:
         options:
           model: ${AI_CHAT_MODEL:deepseek-v4-flash}
 
 flashmeal:
-  upload:
-    path: ./uploads
+  minio:
+    endpoint: ${MINIO_ENDPOINT:http://127.0.0.1:9000}
+    # 敏感信息不写默认值，由环境变量注入
+    access-key: ${MINIO_ACCESS_KEY:}  #用户
+    secret-key: ${MINIO_SECRET_KEY:}  #密码
+    bucket: ${MINIO_BUCKET:flashmeal} #桶名
+    # 浏览器真正能访问到的地址；为空则回退到 endpoint
+    # 典型场景：endpoint 是 http://minio:9000，public-url 是 https://img.example.com
+    public-url: ${MINIO_PUBLIC_URL:}
+    # 对象名前缀，例如 dish/20261211/uuid.jpg
+    object-prefix: ${MINIO_OBJECT_PREFIX:dish}
+    auto-create-bucket: ${MINIO_AUTO_CREATE_BUCKET:true}
+    # 是否给 bucket 设置匿名只读策略（直接 URL 访问需要）
+    public-read: ${MINIO_PUBLIC_READ:true}
+    # 预签名 URL 有效期（秒），最大 7 天
+    presigned-expiry-seconds: ${MINIO_PRESIGNED_EXPIRY:604800}
   ai:
     prompt-location: classpath:prompts/ordering-system.st
     # 会话记忆窗口：只保留最近多少条消息

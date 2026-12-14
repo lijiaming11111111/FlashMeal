@@ -8,6 +8,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 import java.util.stream.Collectors;
 
@@ -39,6 +40,13 @@ public class GlobalExceptionHandler {
                 .collect(Collectors.joining(","));
         log.warn("参数校验异常：{}", msg);
         return Result.error(400,msg);
+    }
+
+    //上传文件超过 spring.servlet.multipart 限制（在进入 Controller 前抛出）
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public Result<String> handleMaxUploadSizeExceededException(MaxUploadSizeExceededException e) {
+        log.warn("上传文件过大：{}", e.getMessage());
+        return Result.error(400, "文件大小不能超过 5MB");
     }
 
     @ExceptionHandler(Exception.class)
