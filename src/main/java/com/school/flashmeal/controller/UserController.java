@@ -39,7 +39,7 @@ public class UserController {
     }
 
     @PostMapping
-    @Operation(summary = "创建用户", description = "新增一个用户账号")
+    @Operation(summary = "注册用户", description = "新增一个用户账号")
     public Result<String> createUser(@RequestBody @Valid CreateUserDTO createUserDTO){
         return Result.success("新增用户成功",userService.createUser(createUserDTO));
     }
@@ -60,5 +60,12 @@ public class UserController {
     @Operation(summary = "用户登录", description = "用户登录并返回JWT Token")
     public Result<String> login(@RequestBody @Valid LoginUserDTO loginUserDTO){
         return Result.success(userService.login(loginUserDTO));
+    }
+
+    @PostMapping("/logout")
+    @Operation(summary = "退出登录", description = "清除当前用户的登录 token")
+    public Result<Boolean> logout(){
+        userService.logout();
+        return Result.success("退出登录成功", true);
     }
 }

@@ -4,6 +4,7 @@ import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import com.school.flashmeal.common.BusinessException;
 import com.school.flashmeal.common.RedisKeyConstants;
+import com.school.flashmeal.context.BaseContext;
 import com.school.flashmeal.dto.user.CreateUserDTO;
 import com.school.flashmeal.dto.user.ListUsersDTO;
 import com.school.flashmeal.dto.user.LoginUserDTO;
@@ -61,6 +62,9 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public String createUser(CreateUserDTO createUserDTO) {
+        if (userMapper.selectUsername(createUserDTO.getName())!=null){
+            throw new BusinessException("用户名已存在，请重新输入用户名");
+        }
         User user = new User();
         BeanUtils.copyProperties(createUserDTO, user);
         user.setPassword(passwordEncoder.encode(user.getPassword()));
@@ -105,5 +109,12 @@ public class UserServiceImpl implements UserService {
                 token,
                 Duration.ofMillis(JwtUtil.getExpirationMillis()));  //过期时间
         return token;
+    }
+
+    @Override
+    public void logout() {
+        Integer userId = BaseContext.getCurrentUserId();
+        // 删除 Redis 中的 token，JwtInterceptor 校验失败后该 token 即失效
+        redisTemplate.delete(RedisKeyConstants.LOGIN_TOKEN_USERID + userId);
     }
 }

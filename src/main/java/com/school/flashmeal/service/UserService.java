@@ -21,4 +21,6 @@ public interface UserService {
     GetUserByIdVO getUserById(Integer id);
 
     String login(LoginUserDTO loginUserDTO);
+
+    void logout();
 }
